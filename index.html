@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseCover — Parametric Weather Guarantee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — WARM ALABASTER EDITORIAL & NATIVE iOS CRAFT
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F6F5F1;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFEEE9;
+      --ink-primary: #121417;
+      --ink-secondary: #525866;
+      --ink-tertiary: #868C98;
+      --hairline: rgba(18, 20, 23, 0.08);
+      --hairline-strong: rgba(18, 20, 23, 0.14);
+
+      --emerald: #0B875B;
+      --emerald-soft: rgba(11, 135, 91, 0.10);
+      --amber: #C87A19;
+      --amber-soft: rgba(200, 122, 25, 0.12);
+      --vermilion: #D93829;
+      --vermilion-soft: rgba(217, 56, 41, 0.11);
+
+      --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       FLOATING MINIMAL HEADER
+       ========================================================================== */
+    .top-header {
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(246, 245, 241, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--ink-primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      padding-left: 10px;
+      border-left: 1px solid var(--hairline-strong);
+      letter-spacing: 0.01em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: rgba(18, 20, 23, 0.05);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .seg-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: all 0.2s var(--ease-ios);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .ghost-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease-ios);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .ghost-btn:hover {
+      background: #fff;
+      border-color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       MAIN DUAL-PANE STUDIO LAYOUT
+       ========================================================================== */
+    .studio-layout {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 28px 32px;
+      display: grid;
+      grid-template-columns: 410px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+      flex: 1;
+      transition: all 0.35s var(--ease-ios);
+    }
+
+    .studio-layout.mobile-only {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+
+    .studio-layout.mobile-only .workbench-pane {
+      display: none;
+    }
+
+    /* ==========================================================================
+       LEFT PANE: ULTRA-REALISTIC iPHONE 16 PRO TITANIUM FRAME
+       ========================================================================== */
+    .phone-stage {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .iphone-bezel {
+      width: 390px;
+      height: 780px;
+      border-radius: 54px;
+      padding: 11px;
+      background: linear-gradient(145deg, #3a3a3e 0%, #1c1c1e 35%, #2c2c30 70%, #141416 100%);
+      box-shadow:
+        0 32px 64px -16px rgba(18, 20, 23, 0.28),
+        0 12px 24px -8px rgba(18, 20, 23, 0.14),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.16),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.6);
+      position: relative;
+      user-select: none;
+    }
+
+    /* Side Hardware Buttons */
+    .iphone-bezel::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 150px;
+      width: 3px;
+      height: 48px;
+      background: #2c2c30;
+      border-radius: 2px 0 0 2px;
+      box-shadow: 0 62px 0 #2c2c30;
+    }
+    .iphone-bezel::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 185px;
+      width: 3px;
+      height: 74px;
+      background: #2c2c30;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      background: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar & Expanding Dynamic Island */
+    .ios-statusbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      z-index: 40;
+      pointer-events: none;
+      transition: color 0.3s ease;
+    }
+
+    .ios-statusbar.light-text {
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .ios-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 28px;
+      width: 104px;
+      background: #0A0A0C;
+      border-radius: 999px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.45s var(--ease-spring), height 0.45s var(--ease-spring), background 0.3s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .dynamic-island.expanded {
+      width: 248px;
+      height: 34px;
+      justify-content: space-between;
+    }
+
+    .di-content {
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+      transition: opacity 0.25s ease 0.1s;
+    }
+
+    .dynamic-island.expanded .di-content {
+      opacity: 1;
+    }
+
+    .di-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    .di-dot.amber { background: #F59E0B; }
+    .di-dot.red { background: #EF4444; }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Authentic iOS Push Notification Banner */
+    .ios-push-banner {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      z-index: 55;
+      background: rgba(24, 24, 27, 0.86);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transform: translateY(-130%);
+      opacity: 0;
+      transition: transform 0.55s var(--ease-spring), opacity 0.35s ease;
+      cursor: pointer;
+    }
+
+    .ios-push-banner.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .push-app-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .push-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .push-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 1px;
+    }
+
+    .push-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .push-desc {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.82);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       NATIVE iOS SCREEN STACK & SPRING TRANSITIONS
+       ========================================================================== */
+    .ios-screen {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.5s var(--ease-ios), opacity 0.45s var(--ease-ios), filter 0.45s var(--ease-ios);
+      will-change: transform, opacity;
+    }
+
+    /* Screen 1: Discover */
+    #screen-discover {
+      z-index: 10;
+      background: #FAF9F6;
+      padding-top: 58px;
+      transform: translateX(0) scale(1);
+    }
+
+    #screen-discover.pushed-back {
+      transform: translateX(-18%) scale(0.94);
+      filter: brightness(0.88);
+      pointer-events: none;
+    }
+
+    /* Screen 2: Detail & Checkout */
+    #screen-detail {
+      z-index: 20;
+      transform: translateX(100%);
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
+    }
+
+    #screen-detail.active {
+      transform: translateX(0);
+    }
+
+    #screen-detail.pushed-back {
+      transform: translateX(-18%) scale(0.94);
+      filter: brightness(0.88);
+      pointer-events: none;
+    }
+
+    /* Screen 3: Active Monitoring */
+    #screen-monitor {
+      z-index: 30;
+      transform: translateX(100%);
+      background: #0F1115;
+      color: #FFFFFF;
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.25);
+    }
+
+    #screen-monitor.active {
+      transform: translateX(0);
+    }
+
+    /* ==========================================================================
+       SCREEN 1: DISCOVER / LINKED BOOKINGS (AIRBNB / APPLE WALLET STYLE)
+       ========================================================================== */
+    .discover-header {
+      padding: 8px 22px 16px;
+    }
+
+    .discover-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .discover-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .partner-strip {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 6px 22px 20px;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .editorial-card {
+      flex: 0 0 296px;
+      height: 446px;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      cursor: pointer;
+      box-shadow: 0 18px 34px -12px rgba(18, 20, 23, 0.26);
+      transition: transform 0.3s var(--ease-ios);
+      background: #1C2026;
+    }
+
+    .editorial-card:active {
+      transform: scale(0.975);
+    }
+
+    .editorial-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s var(--ease-ios);
+    }
+
+    .editorial-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .editorial-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 14, 18, 0.34) 0%,
+        rgba(12, 14, 18, 0.04) 42%,
+        rgba(12, 14, 18, 0.72) 76%,
+        rgba(12, 14, 18, 0.94) 100%
+      );
+    }
+
+    .card-top-row {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .glass-tag {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card-bottom-content {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      z-index: 2;
+      color: #FFFFFF;
+    }
+
+    .card-location {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .card-headline {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 14px;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .card-order-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .card-order-sub {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.65);
+      display: block;
+    }
+
+    .protect-pill {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .discover-footnote {
+      margin-top: auto;
+      padding: 0 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-tertiary);
+    }
+
+    /* ==========================================================================
+       SCREEN 2: FULL-BLEED DETAIL & EMBEDDED CHECKOUT
+       ========================================================================== */
+    .detail-hero {
+      position: relative;
+      height: 44%;
+      min-height: 315px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #1B2028;
+    }
+
+    .detail-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 14, 18, 0.36) 0%,
+        rgba(12, 14, 18, 0.08) 45%,
+        rgba(255, 255, 255, 0.85) 88%,
+        #FFFFFF 100%
+      );
+    }
+
+    .ios-back-btn {
+      position: absolute;
+      top: 52px;
+      left: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(18, 20, 23, 0.38);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: transform 0.2s ease;
+    }
+
+    .ios-back-btn:active {
+      transform: scale(0.92);
+    }
+
+    .detail-hero-meta {
+      position: absolute;
+      bottom: 14px;
+      left: 22px;
+      right: 22px;
+      z-index: 4;
+    }
+
+    .detail-order-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+
+    .detail-title {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .detail-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .detail-body {
+      flex: 1;
+      padding: 6px 22px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .section-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-tertiary);
+      margin-bottom: 10px;
+    }
+
+    .trigger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .trigger-row:last-of-type {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tier-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tier-indicator.t1 { background: var(--amber); }
+    .tier-indicator.t2 { background: #D76216; }
+    .tier-indicator.t3 { background: var(--vermilion); }
+
+    .trigger-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .trigger-cond {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .trigger-payout {
+      text-align: right;
+    }
+
+    .trigger-payout strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+    }
+
+    .trigger-payout span {
+      font-size: 10.5px;
+      color: var(--ink-tertiary);
+    }
+
+    .checkout-dock {
+      margin-top: auto;
+      padding: 14px 22px 26px;
+      border-top: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .dock-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .dock-price-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .dock-price-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .apple-pay-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s var(--ease-ios), background 0.2s ease;
+    }
+
+    .apple-pay-btn:hover:not(:disabled) {
+      background: #23272F;
+    }
+
+    .apple-pay-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .apple-pay-btn:disabled {
+      background: #E5E7EB;
+      color: var(--ink-tertiary);
+      cursor: not-allowed;
+    }
+
+    .lockout-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--vermilion);
+      line-height: 1.4;
+      display: none;
+    }
+
+    .lockout-note.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       SCREEN 3: LIVE MONITORING + CANVAS WEATHER OVERLAY + BOTTOM SHEET
+       ========================================================================== */
+    .monitor-hero-wrap {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .monitor-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.8s ease, transform 0.8s ease;
+    }
+
+    .monitor-photo.weather-clear {
+      filter: brightness(0.96) saturate(1.08);
+      transform: scale(1);
+    }
+
+    .monitor-photo.weather-t1 {
+      filter: brightness(0.68) saturate(0.75) contrast(1.08);
+      transform: scale(1.03);
+    }
+
+    .monitor-photo.weather-t3 {
+      filter: brightness(0.42) saturate(0.45) contrast(1.22);
+      transform: scale(1.06);
+    }
+
+    #weatherFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .monitor-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 12, 16, 0.45) 0%,
+        rgba(10, 12, 16, 0.1) 35%,
+        rgba(10, 12, 16, 0.78) 72%,
+        rgba(10, 12, 16, 0.96) 100%
+      );
+      z-index: 4;
+    }
+
+    /* Apple Wallet-style Translucent Telemetry Pass */
+    .wallet-pass {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      z-index: 10;
+      background: rgba(20, 22, 27, 0.66);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 18px 20px;
+      color: #FFFFFF;
+    }
+
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .wallet-status {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #34D399;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wallet-hash {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .telemetry-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .telemetry-reading {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .telemetry-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .telemetry-bar-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .telemetry-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #FFFFFF;
+      width: 0%;
+      transition: width 0.25s ease, background 0.3s ease;
+    }
+
+    .telemetry-tick {
+      position: absolute;
+      top: -4px;
+      width: 2px;
+      height: 14px;
+      border-radius: 2px;
+    }
+
+    .telemetry-tick.t1 { background: #F59E0B; }
+    .telemetry-tick.t2 { background: #FB923C; }
+    .telemetry-tick.t3 { background: #EF4444; }
+
+    .wallet-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    /* Interactive iOS Bottom Sheet for Instant Payout & Indoor Perk */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .sheet-backdrop.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .payout-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: 32px 32px 0 0;
+      padding: 10px 20px 26px;
+      color: var(--ink-primary);
+      transform: translateY(105%);
+      transition: transform 0.55s var(--ease-spring);
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .payout-sheet.visible {
+      transform: translateY(0);
+    }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(18, 20, 23, 0.16);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .payout-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .payout-pill.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .sheet-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(18, 20, 23, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+    }
+
+    .sheet-amount {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    /* Editorial Indoor Alternative Venue Photo Card */
+    .venue-perk-card {
+      position: relative;
+      height: 148px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #1C1F26;
+      cursor: pointer;
+    }
+
+    .venue-perk-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--ease-ios);
+    }
+
+    .venue-perk-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .venue-perk-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.82) 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #FFFFFF;
+    }
+
+    .venue-perk-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 2px;
+    }
+
+    .venue-perk-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .venue-perk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .venue-perk-dist {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .qr-reveal-btn {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* QR Pass Overlay inside Sheet */
+    .qr-pass-modal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 0 4px;
+      animation: fadeUp 0.25s var(--ease-ios);
+    }
+
+    .qr-pass-modal.visible {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .qr-box {
+      width: 128px;
+      height: 128px;
+      padding: 10px;
+      border-radius: 18px;
+      border: 1px solid var(--hairline-strong);
+      background: #FFFFFF;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       RIGHT PANE: REFINED INSURTECH WORKBENCH (LINEAR / STRIPE MINIMALISM)
+       ========================================================================== */
+    .workbench-pane {
+      display: flex;
+      flex-direction: column;
+      padding-top: 4px;
+    }
+
+    .wb-section {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .wb-section:first-child {
+      padding-top: 0;
+    }
+
+    .wb-section:last-child {
+      border-bottom: none;
+    }
+
+    .wb-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .wb-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wb-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .status-chip.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .status-chip.red {
+      background: var(--vermilion-soft);
+      color: var(--vermilion);
+    }
+
+    /* Actuarial Grid */
+    .actuarial-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .slider-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Custom Minimalist Tactile Range Slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(18, 20, 23, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--ink-tertiary);
+      margin-top: 7px;
+      font-family: var(--font-mono);
+    }
+
+    /* Horizontal Pricing Strip */
+    .pricing-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--hairline-strong);
+    }
+
+    .metric-cell span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-tertiary);
+      margin-bottom: 2px;
+    }
+
+    .metric-cell strong {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .metric-cell.highlight strong {
+      color: var(--emerald);
+    }
+
+    /* Oracle & Doppler Radar Section */
+    .oracle-studio-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 210px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .preset-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .weather-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink-secondary);
+      transition: all 0.2s var(--ease-ios);
+    }
+
+    .weather-pill:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .weather-pill.active-clear {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border-color: var(--ink-primary);
+    }
+
+    .weather-pill.active-t1 {
+      background: var(--amber);
+      color: #FFFFFF;
+      border-color: var(--amber);
+    }
+
+    .weather-pill.active-t2 {
+      background: #A94C15;
+      color: #FFFFFF;
+      border-color: #A94C15;
+    }
+
+    .weather-pill.active-t3 {
+      background: var(--vermilion);
+      color: #FFFFFF;
+      border-color: var(--vermilion);
+    }
+
+    .radar-viewport {
+      width: 204px;
+      height: 204px;
+      border-radius: 24px;
+      background: #0B0E14;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 28px -10px rgba(11, 14, 20, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      justify-self: end;
+    }
+
+    #dopplerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radar-hud {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+
+    /* Bottom Collapsible / Tabbed Panel: JSON Stream vs 4-Party Compliance */
+    .terminal-stream {
+      background: #0D1017;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #A0AABF;
+      height: 144px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .log-t { color: #525B70; flex-shrink: 0; }
+    .log-k { font-weight: 600; flex-shrink: 0; }
+    .log-k.ok { color: #34D399; }
+    .log-k.warn { color: #F59E0B; }
+    .log-k.crit { color: #F87171; }
+    .log-k.info { color: #60A5FA; }
+
+    .compliance-flow {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding: 8px 0 4px;
+    }
+
+    .compliance-flow.active {
+      display: grid;
+    }
+
+    .flow-node {
+      padding-left: 12px;
+      border-left: 2px solid var(--hairline-strong);
+    }
+
+    .flow-node.highlight {
+      border-left-color: var(--emerald);
+    }
+
+    .flow-step {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-tertiary);
+      margin-bottom: 3px;
+    }
+
+    .flow-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    .flow-desc {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.38;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ADJUSTMENTS
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .studio-layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        justify-items: center;
+      }
+      .phone-stage {
+        position: static;
+      }
+      .workbench-pane {
+        width: 100%;
+        max-width: 760px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .top-header {
+        padding: 0 14px;
+      }
+      .brand-tag {
+        display: none;
+      }
+      .actuarial-row,
+      .oracle-studio-grid,
+      .pricing-strip,
+      .compliance-flow {
+        grid-template-columns: 1fr;
+      }
+      .radar-viewport {
+        justify-self: start;
+      }
+      .iphone-bezel {
+        transform: scale(0.92);
+        transform-origin: top center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       MINIMAL FLOATING HEADER
+       ======================================================================== -->
+  <header class="top-header">
+    <div class="brand-mark">
+      <div class="brand-dot" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <span>PulseCover</span>
+      <span class="brand-tag" data-i18n="headerTag">Parametric Weather Guarantee · Interactive Pitch Demo</span>
+    </div>
+
+    <div class="header-controls">
+      <div class="segmented-control" role="tablist" aria-label="View Mode">
+        <button id="viewSplitBtn" class="seg-btn active" type="button" data-i18n="viewSplit">Split Pitch View</button>
+        <button id="viewMobileBtn" class="seg-btn" type="button" data-i18n="viewMobile">Mobile Only</button>
+      </div>
+      <button id="langBtn" class="ghost-btn" type="button">EN / 中文</button>
+      <button id="resetBtn" class="ghost-btn" type="button">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        <span data-i18n="reset">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN STUDIO WORKSPACE
+       ======================================================================== -->
+  <main id="studioLayout" class="studio-layout">
+
+    <!-- LEFT PANE: iPHONE 16 PRO FRAME -->
+    <section class="phone-stage" aria-label="Consumer iOS App">
+      <div class="iphone-bezel">
+        <div class="iphone-screen">
+
+          <!-- Real iOS Status Bar -->
+          <div id="iosStatusBar" class="ios-statusbar">
+            <span>9:41</span>
+            <div class="ios-status-icons" aria-hidden="true">
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="14" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/></svg>
+              <svg width="21" height="11" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="19" height="10" rx="2.5"/><rect x="3" y="3" width="15" height="6" rx="1" fill="currentColor"/><path d="M22 4v4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Dynamic Island -->
+          <div id="dynamicIsland" class="dynamic-island">
+            <div class="di-content">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span id="diDot" class="di-dot"></span>
+                <span id="diLeftText">Monitoring 1km Grid</span>
+              </span>
+              <span id="diRightText" style="font-family:var(--font-mono);color:#A0AABF;">0 mm</span>
+            </div>
+          </div>
+
+          <!-- iOS Push Notification Banner -->
+          <div id="iosPushBanner" class="ios-push-banner" role="alert">
+            <div class="push-app-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="push-body">
+              <div class="push-head">
+                <span>PulseCover</span>
+                <span data-i18n="justNow">now</span>
+              </div>
+              <div id="pushTitle" class="push-title">Instant Payout Sent</div>
+              <div id="pushDesc" class="push-desc">Your weather payout is ready to view</div>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               SCREEN 1: DISCOVER / LINKED BOOKINGS CAROUSEL
+               ================================================================ -->
+          <div id="screen-discover" class="ios-screen">
+            <div class="discover-header">
+              <div class="discover-kicker">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span data-i18n="upcomingTrips">Upcoming Verified Bookings</span>
+              </div>
+              <h1 class="discover-title" data-i18n="discoverHeadline">Weatherproof your<br/>next big weekend.</h1>
+              <div class="partner-strip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="linkedPartners">3 Linked Orders · Front Gate Tickets & Trip.com</span>
+              </div>
+            </div>
+
+            <div id="carouselTrack" class="carousel-track"></div>
+
+            <div class="discover-footnote">
+              <span data-i18n="swipeHint">Swipe to browse bookings</span>
+              <span style="font-family:var(--font-mono);">1km² Radar Oracle</span>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               SCREEN 2: FULL-BLEED DETAIL & EMBEDDED CHECKOUT
+               ================================================================ -->
+          <div id="screen-detail" class="ios-screen">
+            <div class="detail-hero">
+              <img id="detailHeroImg" src="" alt="" />
+              <div class="detail-hero-fade"></div>
+              <button id="backToDiscoverBtn" class="ios-back-btn" type="button" aria-label="Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div class="detail-hero-meta">
+                <div class="detail-order-chip">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="detailOrderMeta">Order #CHI-185 · $185</span>
+                </div>
+                <div id="detailTitle" class="detail-title"></div>
+                <div class="detail-sub">
+                  <span id="detailLoc"></span>
+                  <span id="detailCoords" style="font-family:var(--font-mono);font-size:10.5px;"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-body">
+              <div class="section-eyebrow" data-i18n="parametricTriggers">Automatic Parametric Triggers</div>
+
+              <div class="trigger-row">
+                <div class="trigger-left">
+                  <span class="tier-indicator t1"></span>
+                  <div>
+                    <div class="trigger-name" data-i18n="tier1Name">Tier 1 · Moderate Disruption</div>
+                    <div id="detailT1Cond" class="trigger-cond">≥ 5 mm / 3hr</div>
+                  </div>
+                </div>
+                <div class="trigger-payout">
+                  <strong id="detailT1Pay">$55</strong>
+                  <span data-i18n="plusIndoorPass">Cash + Indoor Pass</span>
+                </div>
+              </div>
+
+              <div class="trigger-row">
+                <div class="trigger-left">
+                  <span class="tier-indicator t2"></span>
+                  <div>
+                    <div class="trigger-name" data-i18n="tier2Name">Tier 2</div>
+                    <div id="detailT2Cond" class="trigger-cond"></div>
+                  </div>
+                </div>
+                <div class="trigger-payout">
+                  <strong id="detailT2Pay"></strong>
+                  <span data-i18n="cumulativePayout">Cumulative payout</span>
+                </div>
+              </div>
+
+              <div class="trigger-row">
+                <div class="trigger-left">
+                  <span class="tier-indicator t3"></span>
+                  <div>
+                    <div class="trigger-name" data-i18n="tier3Name">Tier 3 · Severe Weather</div>
+                    <div id="detailT3Cond" class="trigger-cond">≥ 15 mm / 3hr</div>
+                  </div>
+                </div>
+                <div class="trigger-payout">
+                  <strong id="detailT3Pay">$185</strong>
+                  <span data-i18n="fullCashRefund">Total, incl. earlier payouts</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="checkout-dock">
+              <div class="dock-price-row">
+                <span class="dock-price-label" data-i18n="dynamicQuote">Dynamic Weather Guarantee</span>
+                <span id="detailPremiumVal" class="dock-price-val">$8.99</span>
+              </div>
+              <button id="bindPolicyBtn" class="apple-pay-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span id="bindBtnLabel">Add Weather Guarantee · $8.99</span>
+              </button>
+              <div id="detailLockoutNote" class="lockout-note"></div>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               SCREEN 3: LIVE MONITORING + WEATHER FX CANVAS + PAYOUT SHEET
+               ================================================================ -->
+          <div id="screen-monitor" class="ios-screen">
+            <div class="monitor-hero-wrap">
+              <img id="monitorHeroImg" class="monitor-photo weather-clear" src="" alt="" />
+              <canvas id="weatherFxCanvas"></canvas>
+              <div class="monitor-vignette"></div>
+
+              <button id="backToDetailBtn" class="ios-back-btn" type="button" aria-label="Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+
+              <!-- Apple Wallet Style Live Telemetry Pass -->
+              <div class="wallet-pass">
+                <div class="wallet-top">
+                  <span id="walletStatus" class="wallet-status">
+                    <span class="di-dot"></span>
+                    <span data-i18n="activeMonitoring">ACTIVE · 1KM GRID LOCK</span>
+                  </span>
+                  <span id="walletHash" class="wallet-hash">#PC-8841</span>
+                </div>
+
+                <div class="telemetry-main">
+                  <div>
+                    <div id="telemetryVal" class="telemetry-reading">0.0 mm</div>
+                    <div id="telemetryMetric" class="telemetry-label">Live 3h Rainfall</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div id="walletOrderVal" style="font-family:var(--font-mono);font-size:15px;font-weight:700;">$185</div>
+                    <div style="font-size:10.5px;color:rgba(255,255,255,0.58);" data-i18n="protectedAmount">Protected</div>
+                  </div>
+                </div>
+
+                <div class="telemetry-bar-track">
+                  <div id="telemetryFill" class="telemetry-bar-fill"></div>
+                  <div id="tickT1" class="telemetry-tick t1"></div>
+                  <div id="tickT2" class="telemetry-tick t2"></div>
+                  <div id="tickT3" class="telemetry-tick t3"></div>
+                </div>
+
+                <div class="wallet-footer">
+                  <span id="walletHint" data-i18n="walletHint">Monitoring your coverage</span>
+                  <span id="openSheetLink" style="color:#FFFFFF;font-weight:700;cursor:pointer;display:none;" data-i18n="viewPayout">View Payout</span>
+                </div>
+              </div>
+
+              <!-- Payout Bottom Sheet -->
+              <div id="sheetBackdrop" class="sheet-backdrop"></div>
+              <div id="payoutSheet" class="payout-sheet">
+                <div class="sheet-grabber"></div>
+                <div class="sheet-header">
+                  <span id="sheetBadge" class="payout-pill">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span id="sheetBadgeText">Tier 3 · Full Refund Sent</span>
+                  </span>
+                  <button id="closeSheetBtn" class="sheet-close-btn" type="button" aria-label="Close">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+
+                <div id="sheetAmount" class="sheet-amount">$185.00</div>
+                <div id="sheetSub" class="sheet-sub">Auto-settled to Apple Pay in 1.4s · 0 claims filed</div>
+
+                <!-- Indoor Alternative Venue Photo Card -->
+                <div id="venuePerkCard" class="venue-perk-card">
+                  <img id="venuePerkImg" src="" alt="" />
+                  <div class="venue-perk-overlay">
+                    <div class="venue-perk-kicker" data-i18n="curatedIndoor">Curated Indoor Recovery Pass</div>
+                    <div id="venuePerkTitle" class="venue-perk-title"></div>
+                    <div class="venue-perk-row">
+                      <span id="venuePerkDist" class="venue-perk-dist"></span>
+                      <span class="qr-reveal-btn" data-i18n="revealQr">Reveal VIP QR</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- QR Pass Reveal View -->
+                <div id="qrPassModal" class="qr-pass-modal">
+                  <div class="qr-box">
+                    <svg viewBox="0 0 36 36" width="100%" height="100%" fill="#121417">
+                      <rect x="2" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#121417" stroke-width="2.5"/>
+                      <rect x="5" y="5" width="4" height="4"/>
+                      <rect x="24" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#121417" stroke-width="2.5"/>
+                      <rect x="27" y="5" width="4" height="4"/>
+                      <rect x="2" y="24" width="10" height="10" rx="1.5" fill="none" stroke="#121417" stroke-width="2.5"/>
+                      <rect x="5" y="27" width="4" height="4"/>
+                      <rect x="15" y="3" width="3" height="3"/><rect x="19" y="7" width="3" height="3"/>
+                      <rect x="15" y="11" width="6" height="3"/><rect x="3" y="15" width="4" height="3"/>
+                      <rect x="10" y="15" width="4" height="4"/><rect x="17" y="17" width="5" height="4"/>
+                      <rect x="25" y="15" width="4" height="3"/><rect x="31" y="18" width="3" height="5"/>
+                      <rect x="15" y="24" width="4" height="4"/><rect x="22" y="24" width="4" height="3"/>
+                      <rect x="28" y="26" width="5" height="5"/><rect x="18" y="30" width="6" height="3"/>
+                    </svg>
+                  </div>
+                  <div id="qrVenueName" style="font-size:13.5px;font-weight:700;margin-bottom:2px;"></div>
+                  <div style="font-size:11px;color:var(--ink-tertiary);margin-bottom:10px;" data-i18n="scanAtEntry">Present at venue host stand · Pre-paid by PulseCover</div>
+                  <button id="hideQrBtn" class="ghost-btn" type="button" data-i18n="backToVenue">Back to Venue</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: INSURTECH UNDERWRITING & ORACLE WORKBENCH -->
+    <section class="workbench-pane" aria-label="Underwriting and Oracle Workbench">
+
+      <!-- SECTION 1: DYNAMIC ACTUARIAL PRICING & ANTI-ADVERSE SELECTION -->
+      <div class="wb-section">
+        <div class="wb-header">
+          <div class="wb-title">
+            <span class="wb-num">01</span>
+            <span data-i18n="wb1Title">Dynamic Actuarial Pricing & Anti-Adverse Selection</span>
+          </div>
+          <span id="regimeChip" class="status-chip">Climate Baseline · 1.00x</span>
+        </div>
+
+        <div class="actuarial-row">
+          <div>
+            <div class="slider-meta">
+              <span class="slider-title" data-i18n="leadTimeLabel">Booking Lead Time</span>
+              <span id="leadTimeReadout" class="slider-readout">14 Days Before</span>
+            </div>
+            <input id="leadTimeSlider" class="studio-slider" type="range" min="1" max="30" value="14" />
+            <div class="slider-ticks">
+              <span data-i18n="tickLock">1–3d Lock</span>
+              <span data-i18n="tickSurge">4–10d Forecast Surge</span>
+              <span data-i18n="tickBase">11–30d Baseline</span>
+            </div>
+          </div>
+
+          <!-- Smooth SVG 10-Year Historical Probability Distribution Curve -->
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-tertiary);margin-bottom:4px;">
+              <span id="probCurveTitle" data-i18n="probCurveTitle">10-Year Historical Weather Probability</span>
+              <span id="probSeasonTag" style="font-family:var(--font-mono);color:var(--ink-secondary);"></span>
+            </div>
+            <svg id="probCurveSvg" viewBox="0 0 360 100" width="100%" height="100" role="img" aria-label="Probability Distribution Curve"></svg>
+          </div>
+        </div>
+
+        <!-- Clean Horizontal Pricing Breakdown Strip -->
+        <div class="pricing-strip">
+          <div class="metric-cell">
+            <span data-i18n="pureRisk">Pure Risk (Expected Loss)</span>
+            <strong id="mPureRisk">$12.32</strong>
+          </div>
+          <div class="metric-cell">
+            <span data-i18n="basisBuffer">Basis & Capital Buffer</span>
+            <strong id="mBasisBuffer">$2.76</strong>
+          </div>
+          <div class="metric-cell">
+            <span data-i18n="techFee">PulseCover Tech Fee</span>
+            <strong id="mTechFee">$3.32</strong>
+          </div>
+          <div class="metric-cell highlight">
+            <span data-i18n="quotedPremium">Dynamic Premium</span>
+            <strong id="mTotalPrem">$18.40</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: LIVE PARAMETRIC ORACLE & 1KM DOPPLER RADAR -->
+      <div class="wb-section">
+        <div class="wb-header">
+          <div class="wb-title">
+            <span class="wb-num">02</span>
+            <span data-i18n="wb2Title">Live Parametric Oracle & 1km×1km Doppler Radar</span>
+          </div>
+          <span id="oracleStateChip" class="status-chip" style="background:rgba(18,20,23,0.06);color:var(--ink-primary);">Standby · Clear Sky</span>
+        </div>
+
+        <div class="oracle-studio-grid">
+          <div>
+            <div class="preset-pills">
+              <button id="pillClear" class="weather-pill active-clear" type="button" data-i18n="pillClear">Clear Sky</button>
+              <button id="pillT1" class="weather-pill" type="button" data-i18n="pillT1">Tier 1 · Moderate</button>
+              <button id="pillT2" class="weather-pill" type="button" data-i18n="pillT2">Tier 2</button>
+              <button id="pillT3" class="weather-pill" type="button" data-i18n="pillT3">Tier 3 · Severe Storm</button>
+            </div>
+
+            <div class="slider-meta">
+              <span id="weatherSliderTitle" class="slider-title">Simulated 3h Rainfall</span>
+              <span id="weatherSliderReadout" class="slider-readout">0.0 mm</span>
+            </div>
+            <input id="weatherSlider" class="studio-slider" type="range" min="0" max="30" step="0.5" value="0" />
+            <div id="weatherTicks" class="slider-ticks"></div>
+          </div>
+
+          <!-- Real HTML5 Canvas Doppler Radar -->
+          <div class="radar-viewport">
+            <canvas id="dopplerCanvas" width="204" height="204"></canvas>
+            <div class="radar-hud">
+              <span id="radarCoordsHud">18.37°N</span>
+              <span id="radarDbzHud">12 dBZ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: ORACLE JSON STREAM & B2B2C COMPLIANCE FLOW -->
+      <div class="wb-section">
+        <div class="wb-header" style="margin-bottom:12px;">
+          <div class="wb-title">
+            <span class="wb-num">03</span>
+            <span data-i18n="wb3Title">Oracle Execution & Regulatory Architecture</span>
+          </div>
+          <div class="segmented-control">
+            <button id="tabLogBtn" class="seg-btn active" type="button" data-i18n="tabLog">Live Oracle Stream</button>
+            <button id="tabFlowBtn" class="seg-btn" type="button" data-i18n="tabFlow">B2B2C Compliance Flow</button>
+          </div>
+        </div>
+
+        <div id="terminalStream" class="terminal-stream" aria-live="polite"></div>
+
+        <div id="complianceFlow" class="compliance-flow">
+          <div class="flow-node">
+            <div class="flow-step">01 · CONSUMER</div>
+            <div class="flow-name" data-i18n="f1Name">Verified Booking</div>
+            <div class="flow-desc" data-i18n="f1Desc">Insurable interest bound to real ticket/hotel order; zero gambling risk.</div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-step">02 · DISTRIBUTION</div>
+            <div class="flow-name" data-i18n="f2Name">OTA / Ticketing</div>
+            <div class="flow-desc" data-i18n="f2Desc">1-click embedded checkout lifts early-bird conversion & cuts refunds.</div>
+          </div>
+          <div class="flow-node highlight">
+            <div class="flow-step">03 · INFRASTRUCTURE</div>
+            <div class="flow-name">PulseCover Engine</div>
+            <div class="flow-desc" data-i18n="f3Desc">Dynamic actuarial pricing, 1km² radar oracle & instant recovery perks.</div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-step">04 · UNDERWRITING</div>
+            <div class="flow-name" data-i18n="f4Name">Licensed Insurer</div>
+            <div class="flow-desc" data-i18n="f4Desc">Regulated carrier underwrites risk & holds reserve; automated escrow rail.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       SCENARIOS WITH REAL EDITORIAL PHOTOGRAPHY & FALLBACK GRADIENTS
+       ========================================================================== */
+    const SCENARIOS = [
+      {
+        id: 'festival',
+        orderId: 'CHI-185',
+        partner: 'Front Gate Tickets',
+        orderValue: 185,
+        tier1Payout: 55,
+        tier2Payout: 110,
+        fixedPrice: 8.99,
+        coords: '41.875817°N, 87.620452°W',
+        unit: 'mm',
+        maxVal: 30,
+        t1: 5,
+        t2: 12,
+        t3: 15,
+        clearVal: 0.5,
+        t1Val: 7,
+        t2Val: 13,
+        t3Val: 21.0,
+        fxType: 'rain',
+        photo: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=900&q=85',
+        fallbackBg: 'linear-gradient(135deg, #2b1d2e 0%, #7c3a2d 100%)',
+        venuePhoto: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80',
+        en: {
+          title: 'Lollapalooza',
+          location: 'Grant Park, Chicago · 1-Day GA',
+          metric: '3h Rainfall',
+          season: 'Chicago · 18:00–21:00 local',
+          venueTitle: 'Velvet Groove Vinyl Lounge · $40 Credit',
+          venueDist: '0.8 km away · Open until 02:00'
+        },
+        zh: {
+          title: 'Lollapalooza',
+          location: '芝加哥格兰特公园 · 单日普通票',
+          metric: '3小时降雨量',
+          season: '芝加哥 · 当地时间 18:00–21:00',
+          venueTitle: '黑胶微醺酒廊 · $40 室内礼券',
+          venueDist: '距现场 0.8 km · 营业至 02:00'
+        }
+      },
+      {
+        id: 'ski',
+        orderId: 'TP-77318',
+        partner: 'Trip.com',
+        orderValue: 420,
+        coords: '42.80°N, 140.68°E',
+        unit: 'km/h',
+        maxVal: 90,
+        t1: 45,
+        t2: 55,
+        t3: 65,
+        tier2Payout: 252,
+        p1: 0.035,
+        p2: 0.010,
+        p3: 0.016,
+        clearVal: 12,
+        t1Val: 52,
+        t2Val: 60,
+        t3Val: 74,
+        fxType: 'snow',
+        photo: 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?auto=format&fit=crop&w=900&q=85',
+        fallbackBg: 'linear-gradient(135deg, #1d2b3a 0%, #4b6584 100%)',
+        venuePhoto: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
+        en: {
+          title: 'Niseko / Chongli Powder Pass',
+          location: 'Alpine Resort · Lift Pass & Lodge',
+          metric: 'Sustained Wind',
+          season: 'Alpine · Dec–Feb',
+          venueTitle: 'Kiri Mountain Onsen Spa · VIP Entry',
+          venueDist: '0.4 km away · Heated outdoor bath'
+        },
+        zh: {
+          title: '二世古 / 崇礼粉雪周末通票',
+          location: '高山滑雪场 · 雪票 + 酒店',
+          metric: '持续风速',
+          season: '雪季 · 12–2月',
+          venueTitle: '雾隐山间温泉水疗 · VIP 入场券',
+          venueDist: '距雪场 0.4 km · 缆车停运立享'
+        }
+      },
+      {
+        id: 'beach',
+        orderId: 'AB-55209',
+        partner: 'Trip.com',
+        orderValue: 560,
+        coords: '7.89°N, 98.29°E',
+        unit: 'mm',
+        maxVal: 30,
+        t1: 10,
+        t2: 14,
+        t3: 18,
+        tier2Payout: 336,
+        p1: 0.030,
+        p2: 0.010,
+        p3: 0.012,
+        clearVal: 0.0,
+        t1Val: 13.0,
+        t2Val: 16,
+        t3Val: 23.5,
+        fxType: 'rain',
+        photo: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85',
+        fallbackBg: 'linear-gradient(135deg, #103840 0%, #2b7a78 100%)',
+        venuePhoto: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80',
+        en: {
+          title: 'Phuket Cliffside Villa Weekend',
+          location: 'Kamala Coast · 2-Night Ocean Villa',
+          metric: 'Daytime Rain',
+          season: 'Andaman · Shoulder',
+          venueTitle: 'Andaman Contemporary Gallery & Bistro',
+          venueDist: '1.2 km away · Private tasting menu'
+        },
+        zh: {
+          title: '普吉悬崖海景别墅周末',
+          location: '卡马拉海岸 · 两晚海景别墅',
+          metric: '日间降雨量',
+          season: '安达曼 · 平季',
+          venueTitle: '安达曼当代美术馆与私房餐厅',
+          venueDist: '距酒店 1.2 km · 含双人品鉴餐'
+        }
+      }
+    ];
+
+    const I18N = {
+      en: {
+        headerTag: 'Parametric Weather Guarantee · Interactive Pitch Demo',
+        viewSplit: 'Split Pitch View',
+        viewMobile: 'Mobile Only',
+        reset: 'Reset',
+        justNow: 'now',
+        upcomingTrips: 'Upcoming Verified Bookings',
+        discoverHeadline: 'Weatherproof your\nnext big weekend.',
+        linkedPartners: '3 Linked Orders · Front Gate Tickets & Trip.com',
+        swipeHint: 'Swipe to browse bookings',
+        protect: 'Protect',
+        parametricTriggers: 'Automatic Parametric Triggers',
+        tier1Name: 'Tier 1 · Moderate Disruption',
+        tier2Name: 'Tier 2',
+        tier3Name: 'Tier 3 · Severe Weather',
+        cumulativePayout: 'Cumulative payout',
+        plusIndoorPass: 'Cash + Indoor Pass',
+        fullCashRefund: 'Total, incl. earlier payouts',
+        viewGuarantee: 'View Weather Guarantee',
+        boundPremium: 'Premium at Purchase',
+        firstPayoutSent: 'Tier 1 · Payout Sent',
+        tier2PayoutSent: 'Tier 2 · Payout Sent',
+        tier2TopUpSent: 'Tier 2 · Top-up Sent',
+        fullPayoutSent: 'Tier 3 · Full Payout Sent',
+        topUpSent: 'Tier 3 · Top-up Sent',
+        payoutCumulative: (total, limit) => `Total paid: $${total} of $${limit}`,
+        payoutNotification: (amount, total) => `$${amount} sent · $${total} paid in total`,
+        dynamicQuote: 'Dynamic Weather Guarantee',
+        activeMonitoring: 'ACTIVE · 1KM GRID LOCK',
+        protectedAmount: 'Protected',
+        walletHint: 'Monitoring your coverage',
+        viewPayout: 'View Payout',
+        curatedIndoor: 'Curated Indoor Recovery Pass',
+        revealQr: 'Reveal VIP QR',
+        scanAtEntry: 'Present at venue host stand · Pre-paid by PulseCover',
+        backToVenue: 'Back to Venue',
+        wb1Title: 'Dynamic Actuarial Pricing & Anti-Adverse Selection',
+        leadTimeLabel: 'Booking Lead Time',
+        tickLock: '1–3d Lock',
+        tickSurge: '4–10d Forecast Surge',
+        tickBase: '11–30d Baseline',
+        probCurveTitle: '10-Year Historical Weather Probability',
+        pureRisk: 'Pure Risk (Expected Loss)',
+        basisBuffer: 'Basis & Capital Buffer',
+        techFee: 'PulseCover Tech Fee',
+        quotedPremium: 'Dynamic Premium',
+        wb2Title: 'Live Parametric Oracle & 1km×1km Doppler Radar',
+        pillClear: 'Clear Sky',
+        pillT1: 'Tier 1 · Moderate',
+        pillT2: 'Tier 2',
+        pillT3: 'Tier 3 · Severe Storm',
+        wb3Title: 'Oracle Execution & Regulatory Architecture',
+        tabLog: 'Live Oracle Stream',
+        tabFlow: 'B2B2C Compliance Flow',
+        f1Name: 'Verified Booking',
+        f1Desc: 'Insurable interest bound to real ticket/hotel order; zero gambling risk.',
+        f2Name: 'OTA / Ticketing',
+        f2Desc: '1-click embedded checkout lifts early-bird conversion & cuts refunds.',
+        f3Desc: 'Dynamic actuarial pricing, 1km² radar oracle & instant recovery perks.',
+        f4Name: 'Licensed Insurer',
+        f4Desc: 'Regulated carrier underwrites risk & holds reserve; automated escrow rail.',
+        lockoutNote: 'Underwriting Window Closed (≤3 Days). Anti-adverse-selection guardrail prevents binding once short-range storm forecasts lock in.'
+      },
+      zh: {
+        headerTag: '嵌入式超微观参数天气保障 · 互动路演演示',
+        viewSplit: '双栏路演视图',
+        viewMobile: '纯手机视图',
+        reset: '重置',
+        justNow: '刚刚',
+        upcomingTrips: '已同步的真实行程订单',
+        discoverHeadline: '为你的下一个完美周末\n锁死天气风险。',
+        linkedPartners: '已关联 3 笔订单 · Front Gate Tickets & 携程',
+        swipeHint: '左右滑动切换行程',
+        protect: '去保障',
+        parametricTriggers: '全自动参数赔付阈值',
+        tier1Name: '一档 · 中度天气影响',
+        tier2Name: '二档',
+        tier3Name: '三档 · 极端恶劣天气',
+        cumulativePayout: '累计赔付',
+        plusIndoorPass: '现金赔付 + 室内礼券',
+        fullCashRefund: '累计赔付，含此前已赔金额',
+        viewGuarantee: '查看已购保障',
+        boundPremium: '投保时保费',
+        firstPayoutSent: '一档 · 赔付已到账',
+        tier2PayoutSent: '二档 · 赔付已到账',
+        tier2TopUpSent: '二档 · 差额已补齐',
+        fullPayoutSent: '三档 · 全额赔付已到账',
+        topUpSent: '三档 · 差额已补齐',
+        payoutCumulative: (total, limit) => `累计已赔 $${total} / 赔付上限 $${limit}`,
+        payoutNotification: (amount, total) => `本次赔付 $${amount} · 累计已赔 $${total}`,
+        dynamicQuote: '实时动态保障报价',
+        activeMonitoring: '保障生效 · 1km 网格锁定',
+        protectedAmount: '受保金额',
+        walletHint: '正在监测您的保障',
+        viewPayout: '查看赔付',
+        curatedIndoor: '精选附近室内替代体验',
+        revealQr: '出示 VIP 二维码',
+        scanAtEntry: '前台扫码即享 · 由 PulseCover 预先结算',
+        backToVenue: '返回场馆详情',
+        wb1Title: '动态精算定价与防逆向选择引擎',
+        leadTimeLabel: '提前投保天数',
+        tickLock: '1–3天 锁定',
+        tickSurge: '4–10天 预报加价',
+        tickBase: '11–30天 气候基准',
+        probCurveTitle: '近 10 年历史气象概率分布曲线',
+        pureRisk: '预期赔付成本 (Pure Risk)',
+        basisBuffer: '基差与资本缓冲',
+        techFee: 'PulseCover 技术费',
+        quotedPremium: '实时动态保费',
+        wb2Title: '实时参数预言机与 1km×1km 多普勒雷达',
+        pillClear: '晴朗天气',
+        pillT1: '一档 · 中度恶劣',
+        pillT2: '二档',
+        pillT3: '三档 · 极端风暴',
+        wb3Title: '预言机实时日志与 B2B2C 合规架构',
+        tabLog: '预言机实时流',
+        tabFlow: '四方合规价值流',
+        f1Name: '真实订单核验',
+        f1Desc: '强绑定真实票务/酒店订单（可保利益），杜绝赌天气风险。',
+        f2Name: 'OTA / 票务平台',
+        f2Desc: '结账页一键加购，显著提升早鸟转化率并减少退改客诉。',
+        f3Desc: '动态精算定价引擎、1km² 雷达预言机与室内补偿生态。',
+        f4Name: '持牌保险公司',
+        f4Desc: '合规承保与风险储备兜底，通过托管通道实现零报案秒赔。',
+        lockoutNote: '承保窗口已关闭（≤3天）。防逆向选择护栏已启动，防止临近天气预报确定后集中投保。'
+      }
+    };
+
+    /* ==========================================================================
+       APPLICATION STATE & ANIMATED NUMBER INTERPOLATION
+       ========================================================================== */
+    const state = {
+      lang: 'en',
+      screen: 'discover', // 'discover' | 'detail' | 'monitor'
+      scenarioIdx: 0,
+      leadTime: 14,
+      weatherVal: 0.5,
+      policies: new Map(),
+      sheetOpen: false,
+      qrOpen: false,
+      pushTimer: null
+    };
+
+    const animNums = {
+      pureRisk: 12.32,
+      basisBuffer: 2.76,
+      techFee: 3.32,
+    };
+
+    function animateValue(key, target, renderFn) {
+      const start = animNums[key];
+      const diff = target - start;
+      if (Math.abs(diff) < 0.01) {
+        animNums[key] = target;
+        renderFn(target);
+        return;
+      }
+      const startTime = performance.now();
+      const duration = 260;
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const cur = start + diff * eased;
+        animNums[key] = cur;
+        renderFn(cur);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ==========================================================================
+       DOM REFERENCES
+       ========================================================================== */
+    const el = {
+      studioLayout: document.getElementById('studioLayout'),
+      viewSplitBtn: document.getElementById('viewSplitBtn'),
+      viewMobileBtn: document.getElementById('viewMobileBtn'),
+      langBtn: document.getElementById('langBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      iosStatusBar: document.getElementById('iosStatusBar'),
+      dynamicIsland: document.getElementById('dynamicIsland'),
+      diDot: document.getElementById('diDot'),
+      diLeftText: document.getElementById('diLeftText'),
+      diRightText: document.getElementById('diRightText'),
+      iosPushBanner: document.getElementById('iosPushBanner'),
+      pushTitle: document.getElementById('pushTitle'),
+      pushDesc: document.getElementById('pushDesc'),
+
+      screenDiscover: document.getElementById('screen-discover'),
+      screenDetail: document.getElementById('screen-detail'),
+      screenMonitor: document.getElementById('screen-monitor'),
+      carouselTrack: document.getElementById('carouselTrack'),
+
+      detailHeroImg: document.getElementById('detailHeroImg'),
+      backToDiscoverBtn: document.getElementById('backToDiscoverBtn'),
+      detailOrderMeta: document.getElementById('detailOrderMeta'),
+      detailTitle: document.getElementById('detailTitle'),
+      detailLoc: document.getElementById('detailLoc'),
+      detailCoords: document.getElementById('detailCoords'),
+      detailT1Cond: document.getElementById('detailT1Cond'),
+      detailT1Pay: document.getElementById('detailT1Pay'),
+      detailT2Cond: document.getElementById('detailT2Cond'),
+      detailT3Cond: document.getElementById('detailT3Cond'),
+      detailT2Pay: document.getElementById('detailT2Pay'),
+      detailT3Pay: document.getElementById('detailT3Pay'),
+      detailPremiumVal: document.getElementById('detailPremiumVal'),
+      bindPolicyBtn: document.getElementById('bindPolicyBtn'),
+      bindBtnLabel: document.getElementById('bindBtnLabel'),
+      detailLockoutNote: document.getElementById('detailLockoutNote'),
+
+      monitorHeroImg: document.getElementById('monitorHeroImg'),
+      weatherFxCanvas: document.getElementById('weatherFxCanvas'),
+      backToDetailBtn: document.getElementById('backToDetailBtn'),
+      walletStatus: document.getElementById('walletStatus'),
+      walletHash: document.getElementById('walletHash'),
+      telemetryVal: document.getElementById('telemetryVal'),
+      telemetryMetric: document.getElementById('telemetryMetric'),
+      walletOrderVal: document.getElementById('walletOrderVal'),
+      telemetryFill: document.getElementById('telemetryFill'),
+      tickT1: document.getElementById('tickT1'),
+      tickT2: document.getElementById('tickT2'),
+      tickT3: document.getElementById('tickT3'),
+      walletHint: document.getElementById('walletHint'),
+      openSheetLink: document.getElementById('openSheetLink'),
+
+      sheetBackdrop: document.getElementById('sheetBackdrop'),
+      payoutSheet: document.getElementById('payoutSheet'),
+      sheetBadge: document.getElementById('sheetBadge'),
+      sheetBadgeText: document.getElementById('sheetBadgeText'),
+      closeSheetBtn: document.getElementById('closeSheetBtn'),
+      sheetAmount: document.getElementById('sheetAmount'),
+      sheetSub: document.getElementById('sheetSub'),
+      venuePerkCard: document.getElementById('venuePerkCard'),
+      venuePerkImg: document.getElementById('venuePerkImg'),
+      venuePerkTitle: document.getElementById('venuePerkTitle'),
+      venuePerkDist: document.getElementById('venuePerkDist'),
+      qrPassModal: document.getElementById('qrPassModal'),
+      qrVenueName: document.getElementById('qrVenueName'),
+      hideQrBtn: document.getElementById('hideQrBtn'),
+
+      regimeChip: document.getElementById('regimeChip'),
+      leadTimeSlider: document.getElementById('leadTimeSlider'),
+      leadTimeReadout: document.getElementById('leadTimeReadout'),
+      probSeasonTag: document.getElementById('probSeasonTag'),
+      probCurveTitle: document.getElementById('probCurveTitle'),
+      probCurveSvg: document.getElementById('probCurveSvg'),
+      mPureRisk: document.getElementById('mPureRisk'),
+      mBasisBuffer: document.getElementById('mBasisBuffer'),
+      mTechFee: document.getElementById('mTechFee'),
+      mTotalPrem: document.getElementById('mTotalPrem'),
+
+      oracleStateChip: document.getElementById('oracleStateChip'),
+      pillClear: document.getElementById('pillClear'),
+      pillT1: document.getElementById('pillT1'),
+      pillT2: document.getElementById('pillT2'),
+      pillT3: document.getElementById('pillT3'),
+      weatherSliderTitle: document.getElementById('weatherSliderTitle'),
+      weatherSliderReadout: document.getElementById('weatherSliderReadout'),
+      weatherSlider: document.getElementById('weatherSlider'),
+      weatherTicks: document.getElementById('weatherTicks'),
+      dopplerCanvas: document.getElementById('dopplerCanvas'),
+      radarCoordsHud: document.getElementById('radarCoordsHud'),
+      radarDbzHud: document.getElementById('radarDbzHud'),
+
+      tabLogBtn: document.getElementById('tabLogBtn'),
+      tabFlowBtn: document.getElementById('tabFlowBtn'),
+      terminalStream: document.getElementById('terminalStream'),
+      complianceFlow: document.getElementById('complianceFlow')
+    };
+
+    /* ==========================================================================
+       ACTUARIAL PRICING ENGINE
+       ========================================================================== */
+    function getPricing(sc, leadDays) {
+      const pay1 = sc.tier1Payout ?? Math.round(sc.orderValue * 0.30);
+      const pay2 = sc.tier2Payout;
+      const pay3 = sc.orderValue;
+      if (sc.fixedPrice !== undefined) {
+        const locked = leadDays <= 3;
+        return { pay1, pay2, pay3, total: sc.fixedPrice, locked, regime: locked ? 'locked' : 'fixed' };
+      }
+      const baseEL = sc.p1 * pay1 + sc.p2 * pay2 + sc.p3 * pay3;
+
+      let locked = false;
+      let factor = 1.0;
+      let regime = 'baseline';
+
+      if (leadDays <= 3) {
+        locked = true;
+        regime = 'locked';
+      } else if (leadDays <= 10) {
+        factor = Number((1.12 + ((10 - leadDays) / 6) * 0.48).toFixed(2));
+        regime = 'surge';
+      }
+
+      const pureRisk = locked ? baseEL : baseEL * factor;
+      const total = pureRisk / 0.67;
+      const basisBuffer = total * 0.15;
+      const techFee = total * 0.18;
+
+      return { pay1, pay2, pay3, pureRisk, basisBuffer, techFee, total, factor, locked, regime };
+    }
+
+    /* ==========================================================================
+       LOGGER
+       ========================================================================== */
+    function logOracle(level, key, msg) {
+      const ts = new Date().toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span class="log-t">${ts}</span><span class="log-k ${level}">[${key}]</span><span>${msg}</span>`;
+      el.terminalStream.appendChild(div);
+      el.terminalStream.scrollTop = el.terminalStream.scrollHeight;
+    }
+
+    /* ==========================================================================
+       SVG PROBABILITY DISTRIBUTION CURVE (SMOOTH AREA CHART)
+       ========================================================================== */
+    function renderProbCurve(sc, pricing) {
+      const shift = pricing.regime === 'surge' ? (pricing.factor - 1) * 28 : 0;
+      const t1X = 195;
+      const t2X = 236;
+      const t3X = 278;
+
+      // Smooth bell/skewed weather distribution curve
+      const pathD = `M 10,88 C 55,86 78,22 125,22 C 165,22 ${190 + shift},66 ${255 + shift * 0.5},82 C 295,87 330,88 350,88`;
+      const fillD = `${pathD} L 350,88 L 10,88 Z`;
+
+      el.probCurveSvg.innerHTML = `
+        <defs>
+          <linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#121417" stop-opacity="0.08"/>
+            <stop offset="54%" stop-color="#C87A19" stop-opacity="0.22"/>
+            <stop offset="78%" stop-color="#D93829" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#D93829" stop-opacity="0.12"/>
+          </linearGradient>
+        </defs>
+        <path d="${fillD}" fill="url(#curveGrad)"/>
+        <path d="${pathD}" fill="none" stroke="#121417" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="${t1X}" y1="14" x2="${t1X}" y2="88" stroke="#C87A19" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${t1X + 4}" y="22" font-size="9.5" font-weight="600" fill="#C87A19" font-family="JetBrains Mono">T1 ≥${sc.t1}${sc.unit}</text>
+        <line x1="${t2X}" y1="14" x2="${t2X}" y2="88" stroke="#D76216" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${t2X + 4}" y="35" font-size="9.5" font-weight="600" fill="#D76216" font-family="JetBrains Mono">T2 ≥${sc.t2}${sc.unit}</text>
+        <line x1="${t3X}" y1="14" x2="${t3X}" y2="88" stroke="#D93829" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="${t3X + 4}" y="22" font-size="9.5" font-weight="600" fill="#D93829" font-family="JetBrains Mono">T3 ≥${sc.t3}${sc.unit}</text>
+        <line x1="10" y1="88" x2="350" y2="88" stroke="rgba(18,20,23,0.14)" stroke-width="1"/>
+      `;
+    }
+
+    /* ==========================================================================
+       SCREEN NAVIGATION (NATIVE iOS PUSH/POP PHYSICS)
+       ========================================================================== */
+    function navigateTo(targetScreen) {
+      state.screen = targetScreen;
+      el.screenDiscover.classList.remove('pushed-back');
+      el.screenDetail.classList.remove('active', 'pushed-back');
+      el.screenMonitor.classList.remove('active');
+
+      if (targetScreen === 'discover') {
+        el.iosStatusBar.classList.remove('light-text');
+        el.dynamicIsland.classList.remove('expanded');
+        hidePushBanner();
+      } else if (targetScreen === 'detail') {
+        el.screenDiscover.classList.add('pushed-back');
+        el.screenDetail.classList.add('active');
+        el.iosStatusBar.classList.add('light-text');
+        el.dynamicIsland.classList.remove('expanded');
+        hidePushBanner();
+      } else if (targetScreen === 'monitor') {
+        el.screenDiscover.classList.add('pushed-back');
+        el.screenDetail.classList.add('active', 'pushed-back');
+        el.screenMonitor.classList.add('active');
+        el.iosStatusBar.classList.add('light-text');
+        el.dynamicIsland.classList.add('expanded');
+      }
+      renderAll();
+    }
+
+    function showPushBanner(title, desc) {
+      el.pushTitle.textContent = title;
+      el.pushDesc.textContent = desc;
+      el.iosPushBanner.classList.add('visible');
+      clearTimeout(state.pushTimer);
+      state.pushTimer = setTimeout(hidePushBanner, 4800);
+    }
+
+    function hidePushBanner() {
+      el.iosPushBanner.classList.remove('visible');
+    }
+
+    function setSheetVisible(show) {
+      state.sheetOpen = show;
+      el.sheetBackdrop.classList.toggle('visible', show);
+      el.payoutSheet.classList.toggle('visible', show);
+      if (!show) {
+        state.qrOpen = false;
+        el.venuePerkCard.style.display = 'block';
+        el.qrPassModal.classList.remove('visible');
+      }
+    }
+
+    /* ==========================================================================
+       RENDER CAROUSEL & FULL UI
+       ========================================================================== */
+    function renderCarousel() {
+      const t = I18N[state.lang];
+      el.carouselTrack.innerHTML = SCENARIOS.map((sc, idx) => {
+        const txt = sc[state.lang];
+        return `
+          <article class="editorial-card" data-idx="${idx}" style="background:${sc.fallbackBg}">
+            <img src="${sc.photo}" alt="${txt.title}" loading="eager" onerror="this.style.display='none'" />
+            <div class="editorial-vignette"></div>
+            <div class="card-top-row">
+              <span class="glass-tag">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                ${sc.partner} · #${sc.orderId}
+              </span>
+            </div>
+            <div class="card-bottom-content">
+              <div class="card-location">${txt.location}</div>
+              <h2 class="card-headline">${txt.title}</h2>
+              <div class="card-footer-row">
+                <div>
+                  <span class="card-order-sub">${t.protectedAmount}</span>
+                  <span class="card-order-val">$${sc.orderValue}</span>
+                </div>
+                <span class="protect-pill">
+                  ${t.protect}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      el.carouselTrack.querySelectorAll('.editorial-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-idx'));
+          state.scenarioIdx = idx;
+          state.weatherVal = SCENARIOS[idx].clearVal;
+          setSheetVisible(false);
+          logOracle('info', 'ORDER', `Selected ${SCENARIOS[idx].en.title} (#${SCENARIOS[idx].orderId}, $${SCENARIOS[idx].orderValue})`);
+          navigateTo('detail');
+        });
+      });
+    }
+
+    function renderAll() {
+      const sc = SCENARIOS[state.scenarioIdx];
+      const txt = sc[state.lang];
+      const t = I18N[state.lang];
+      const policy = state.policies.get(sc.orderId);
+      const leadTime = policy?.leadTime ?? state.leadTime;
+      const pricing = policy?.pricing ?? getPricing(sc, leadTime);
+
+      // Translate static nodes
+      document.querySelectorAll('[data-i18n]').forEach((node) => {
+        const key = node.getAttribute('data-i18n');
+        if (t[key]) {
+          if (key === 'discoverHeadline') {
+            node.innerHTML = t[key].replace('\n', '<br/>');
+          } else {
+            node.textContent = t[key];
+          }
+        }
+      });
+
+      renderCarousel();
+
+      // Screen 2: Detail
+      el.detailHeroImg.src = sc.photo;
+      el.detailHeroImg.parentElement.style.background = sc.fallbackBg;
+      el.detailOrderMeta.textContent = `Order #${sc.orderId} · $${sc.orderValue} Verified`;
+      el.detailTitle.textContent = txt.title;
+      el.detailLoc.textContent = sc.fixedPrice !== undefined ? `${txt.location} · 18:00–21:00 CT` : txt.location;
+      el.detailCoords.textContent = sc.coords;
+      el.detailT1Cond.textContent = `${txt.metric} ≥ ${sc.t1} ${sc.unit}`;
+      el.detailT1Pay.textContent = `$${pricing.pay1}`;
+      el.detailT2Cond.textContent = `${txt.metric} ≥ ${sc.t2} ${sc.unit}`;
+      el.detailT2Pay.textContent = `$${pricing.pay2}`;
+      el.detailT3Cond.textContent = `${txt.metric} ≥ ${sc.t3} ${sc.unit}`;
+      el.detailT3Pay.textContent = `$${pricing.pay3}`;
+
+      if (policy) {
+        el.detailPremiumVal.textContent = `$${pricing.total.toFixed(2)}`;
+        el.detailPremiumVal.previousElementSibling.textContent = t.boundPremium;
+        el.bindPolicyBtn.disabled = false;
+        el.bindBtnLabel.textContent = t.viewGuarantee;
+        el.detailLockoutNote.classList.remove('visible');
+      } else if (pricing.locked) {
+        el.detailPremiumVal.textContent = state.lang === 'en' ? 'Closed' : '已关闭';
+        el.bindPolicyBtn.disabled = true;
+        el.bindBtnLabel.textContent = state.lang === 'en' ? 'Underwriting Window Closed' : '承保窗口已关闭 (≤3天)';
+        el.detailLockoutNote.textContent = t.lockoutNote;
+        el.detailLockoutNote.classList.add('visible');
+      } else {
+        el.bindPolicyBtn.disabled = false;
+        el.detailLockoutNote.classList.remove('visible');
+        const premium = pricing.total.toFixed(2);
+        el.detailPremiumVal.textContent = `$${premium}`;
+        el.bindBtnLabel.textContent = state.lang === 'en'
+          ? `Add Weather Guarantee · $${premium}`
+          : `一键添加天气保障 · $${premium}`;
+      }
+
+      // Workbench Section 1: Actuarial
+      el.leadTimeSlider.disabled = Boolean(policy);
+      el.leadTimeSlider.value = leadTime;
+      el.leadTimeReadout.textContent = state.lang === 'en'
+        ? `${leadTime} Days Before`
+        : `提前 ${leadTime} 天`;
+      el.probSeasonTag.textContent = txt.season;
+      el.probCurveTitle.textContent = sc.fixedPrice !== undefined
+        ? (state.lang === 'en' ? 'Illustrative Weather Distribution' : '示意天气分布')
+        : t.probCurveTitle;
+
+      el.regimeChip.className = 'status-chip';
+      if (pricing.regime === 'fixed') {
+        el.regimeChip.textContent = state.lang === 'en' ? 'Fixed Pilot Price' : '固定试点售价';
+      } else if (pricing.regime === 'baseline') {
+        el.regimeChip.textContent = state.lang === 'en' ? 'Climate Baseline · 1.00x' : '历史气候基准 · 1.00x';
+      } else if (pricing.regime === 'surge') {
+        el.regimeChip.classList.add('amber');
+        el.regimeChip.textContent = state.lang === 'en'
+          ? `Forecast Surge · ${pricing.factor.toFixed(2)}x`
+          : `短期预报加价 · ${pricing.factor.toFixed(2)}x`;
+      } else {
+        el.regimeChip.classList.add('red');
+        el.regimeChip.textContent = state.lang === 'en' ? 'Adverse-Selection Lock' : '防逆向选择锁定';
+      }
+
+      if (sc.fixedPrice !== undefined) {
+        el.mPureRisk.textContent = el.mBasisBuffer.textContent = el.mTechFee.textContent = '—';
+      } else {
+        animateValue('pureRisk', pricing.pureRisk, (v) => {
+          if (SCENARIOS[state.scenarioIdx] === sc) el.mPureRisk.textContent = `$${v.toFixed(2)}`;
+        });
+        animateValue('basisBuffer', pricing.basisBuffer, (v) => {
+          if (SCENARIOS[state.scenarioIdx] === sc) el.mBasisBuffer.textContent = `$${v.toFixed(2)}`;
+        });
+        animateValue('techFee', pricing.techFee, (v) => {
+          if (SCENARIOS[state.scenarioIdx] === sc) el.mTechFee.textContent = `$${v.toFixed(2)}`;
+        });
+      }
+      el.mTotalPrem.textContent = pricing.locked ? 'LOCKED' : `$${pricing.total.toFixed(2)}`;
+      renderProbCurve(sc, pricing);
+
+      // Workbench Section 2: Weather Oracle
+      el.weatherSliderTitle.textContent = state.lang === 'en'
+        ? `Simulated ${txt.metric}`
+        : `模拟 ${txt.metric}`;
+      el.weatherSlider.max = sc.maxVal;
+      el.weatherSlider.value = state.weatherVal;
+      el.weatherSliderReadout.textContent = `${state.weatherVal.toFixed(1)} ${sc.unit}`;
+      el.weatherTicks.innerHTML = `
+        <span>0 ${sc.unit}</span>
+        <span style="color:var(--amber);font-weight:600;">T1: ${sc.t1} ${sc.unit}</span>
+        <span style="color:#D76216;font-weight:600;">T2: ${sc.t2} ${sc.unit}</span>
+        <span style="color:var(--vermilion);font-weight:600;">T3: ${sc.t3} ${sc.unit}</span>
+        <span>${sc.maxVal} ${sc.unit}</span>
+      `;
+      el.radarCoordsHud.textContent = sc.coords.split(',')[0];
+      const dbz = Math.round(10 + (state.weatherVal / sc.maxVal) * 48);
+      el.radarDbzHud.textContent = `${dbz} dBZ`;
+
+      const tier = state.weatherVal >= sc.t3 ? 3 : state.weatherVal >= sc.t2 ? 2 : state.weatherVal >= sc.t1 ? 1 : 0;
+
+      el.pillClear.className = 'weather-pill' + (tier === 0 ? ' active-clear' : '');
+      el.pillT1.className = 'weather-pill' + (tier === 1 ? ' active-t1' : '');
+      el.pillT2.className = 'weather-pill' + (tier === 2 ? ' active-t2' : '');
+      el.pillT3.className = 'weather-pill' + (tier === 3 ? ' active-t3' : '');
+
+      el.oracleStateChip.className = 'status-chip';
+      if (tier === 0) {
+        el.oracleStateChip.style.background = 'rgba(18,20,23,0.06)';
+        el.oracleStateChip.style.color = 'var(--ink-primary)';
+        el.oracleStateChip.textContent = state.lang === 'en' ? 'Standby · Clear Sky' : '监测中 · 晴朗';
+      } else if (tier < 3) {
+        el.oracleStateChip.style.background = '';
+        el.oracleStateChip.style.color = '';
+        el.oracleStateChip.classList.add('amber');
+        el.oracleStateChip.textContent = state.lang === 'en' ? `Tier ${tier} Threshold Breached` : `${tier === 1 ? '一' : '二'}档阈值已触发`;
+      } else {
+        el.oracleStateChip.style.background = '';
+        el.oracleStateChip.style.color = '';
+        el.oracleStateChip.classList.add('red');
+        el.oracleStateChip.textContent = state.lang === 'en' ? 'Tier 3 Severe Triggered' : '三档极端天气触发';
+      }
+
+      // Screen 3: Monitor & Live Weather Atmosphere
+      el.monitorHeroImg.src = sc.photo;
+      el.monitorHeroImg.className = 'monitor-photo ' + (tier === 3 ? 'weather-t3' : tier > 0 ? 'weather-t1' : 'weather-clear');
+      el.telemetryVal.textContent = `${state.weatherVal.toFixed(1)} ${sc.unit}`;
+      el.telemetryMetric.textContent = state.lang === 'en' ? `Live ${txt.metric}` : `实时 ${txt.metric}`;
+      el.walletOrderVal.textContent = `$${sc.orderValue}`;
+      el.telemetryFill.style.width = `${Math.min(100, (state.weatherVal / sc.maxVal) * 100)}%`;
+      el.telemetryFill.style.background = ['#FFFFFF', '#F59E0B', '#FB923C', '#EF4444'][tier];
+      el.tickT1.style.left = `${(sc.t1 / sc.maxVal) * 100}%`;
+      el.tickT2.style.left = `${(sc.t2 / sc.maxVal) * 100}%`;
+      el.tickT3.style.left = `${(sc.t3 / sc.maxVal) * 100}%`;
+
+      // Settle only the increase in entitlement for this order.
+      const entitled = [0, pricing.pay1, pricing.pay2, pricing.pay3][tier];
+      const newPayment = policy && state.screen === 'monitor' && entitled > policy.paid;
+      if (newPayment) {
+        policy.lastPayment = { tier, amount: entitled - policy.paid };
+        policy.paid = entitled;
+      }
+
+      el.diRightText.textContent = `${state.weatherVal.toFixed(1)} ${sc.unit}`;
+      el.diDot.className = 'di-dot' + (tier === 3 ? ' red' : tier > 0 ? ' amber' : '');
+      el.diLeftText.textContent = policy?.paid
+        ? (state.lang === 'en' ? `$${policy.paid} Total Paid` : `累计已赔 $${policy.paid}`)
+        : (state.lang === 'en' ? 'Monitoring 1km Grid' : '1km 网格监测中');
+
+      // Venue Perk Content
+      el.venuePerkImg.src = sc.venuePhoto;
+      el.venuePerkTitle.textContent = txt.venueTitle;
+      el.venuePerkDist.textContent = txt.venueDist;
+      el.qrVenueName.textContent = txt.venueTitle;
+
+      if (state.screen === 'monitor' && policy) {
+        el.walletHash.textContent = policy.id;
+        el.openSheetLink.style.display = policy.paid ? 'inline' : 'none';
+        el.walletHint.style.display = policy.paid ? 'none' : 'inline';
+
+        if (policy.lastPayment) {
+          const payment = policy.lastPayment;
+          el.sheetBadge.className = 'payout-pill' + (payment.tier < 3 ? ' amber' : '');
+          el.sheetBadgeText.textContent = payment.tier === 1
+            ? t.firstPayoutSent
+            : payment.tier === 2
+                ? (payment.amount === pricing.pay2 ? t.tier2PayoutSent : t.tier2TopUpSent)
+                : (payment.amount === pricing.pay3 ? t.fullPayoutSent : t.topUpSent);
+          el.sheetAmount.textContent = `$${payment.amount.toFixed(2)}`;
+          el.sheetSub.textContent = t.payoutCumulative(policy.paid.toFixed(2), pricing.pay3.toFixed(2));
+        }
+
+        if (newPayment) {
+          const { amount } = policy.lastPayment;
+          showPushBanner(el.sheetBadgeText.textContent, t.payoutNotification(amount, policy.paid));
+          setSheetVisible(true);
+          logOracle(tier === 3 ? 'crit' : 'warn', 'ORACLE', `Grid ${sc.coords} hit ${state.weatherVal.toFixed(1)} ${sc.unit} (Tier ${tier} breached).`);
+          logOracle('ok', 'ESCROW', `Simulated payout: $${amount.toFixed(2)} · total paid: $${policy.paid.toFixed(2)} · Indoor Recovery Pass available.`);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       HTML5 CANVAS 1: LIVE RAIN / BLIZZARD WEATHER OVERLAY ON iPHONE PHOTO
+       ========================================================================== */
+    const fxCtx = el.weatherFxCanvas.getContext('2d');
+    const particles = Array.from({ length: 130 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      len: 0.03 + Math.random() * 0.05,
+      speed: 0.014 + Math.random() * 0.022,
+      r: 1.2 + Math.random() * 2.2
+    }));
+
+    function drawWeatherFx() {
+      const rect = el.weatherFxCanvas.getBoundingClientRect();
+      if (rect.width > 0 && (el.weatherFxCanvas.width !== rect.width || el.weatherFxCanvas.height !== rect.height)) {
+        el.weatherFxCanvas.width = rect.width;
+        el.weatherFxCanvas.height = rect.height;
+      }
+      const w = el.weatherFxCanvas.width;
+      const h = el.weatherFxCanvas.height;
+      fxCtx.clearRect(0, 0, w, h);
+
+      if (state.screen === 'monitor') {
+        const sc = SCENARIOS[state.scenarioIdx];
+        const intensity = Math.max(0, (state.weatherVal - sc.t1 * 0.35) / (sc.maxVal - sc.t1 * 0.35));
+        if (intensity > 0.05) {
+          const count = Math.floor(particles.length * Math.min(1, intensity * 1.15));
+          fxCtx.save();
+          for (let i = 0; i < count; i++) {
+            const p = particles[i];
+            if (sc.fxType === 'rain') {
+              p.y += p.speed * (0.9 + intensity * 1.3);
+              p.x -= 0.0025 * (1 + intensity);
+              if (p.y > 1.05) { p.y = -0.05; p.x = Math.random() * 1.15; }
+              fxCtx.strokeStyle = `rgba(220, 235, 255, ${0.22 + intensity * 0.38})`;
+              fxCtx.lineWidth = 1.1;
+              fxCtx.beginPath();
+              fxCtx.moveTo(p.x * w, p.y * h);
+              fxCtx.lineTo((p.x - 0.012) * w, (p.y + p.len) * h);
+              fxCtx.stroke();
+            } else {
+              // Blizzard snow particles for ski scenario
+              p.y += p.speed * (0.35 + intensity * 0.45);
+              p.x += (0.006 + intensity * 0.012);
+              if (p.y > 1.05 || p.x > 1.05) { p.y = -0.05; p.x = Math.random() * 0.9 - 0.1; }
+              fxCtx.fillStyle = `rgba(255, 255, 255, ${0.35 + intensity * 0.5})`;
+              fxCtx.beginPath();
+              fxCtx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
+          }
+          fxCtx.restore();
+        }
+      }
+      requestAnimationFrame(drawWeatherFx);
+    }
+
+    /* ==========================================================================
+       HTML5 CANVAS 2: LIVE 1KM×1KM DOPPLER RADAR SWEEP
+       ========================================================================== */
+    const rCtx = el.dopplerCanvas.getContext('2d');
+    let sweepAngle = 0;
+
+    function drawDopplerRadar() {
+      const w = el.dopplerCanvas.width;
+      const h = el.dopplerCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const sc = SCENARIOS[state.scenarioIdx];
+      const norm = Math.min(1, state.weatherVal / sc.maxVal);
+
+      rCtx.fillStyle = '#0B0E14';
+      rCtx.fillRect(0, 0, w, h);
+
+      // Subtle range rings & crosshairs
+      rCtx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      rCtx.lineWidth = 1;
+      [30, 58, 86].forEach((r) => {
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        rCtx.stroke();
+      });
+      rCtx.beginPath();
+      rCtx.moveTo(cx, 12); rCtx.lineTo(cx, h - 12);
+      rCtx.moveTo(12, cy); rCtx.lineTo(w - 12, cy);
+      rCtx.stroke();
+
+      // Glowing Storm Cell Cloud (scales & shifts color with intensity)
+      if (norm > 0.04) {
+        const cloudR = 24 + norm * 62;
+        const driftX = cx + Math.sin(sweepAngle * 0.4) * (12 * (1 - norm * 0.7));
+        const driftY = cy + Math.cos(sweepAngle * 0.3) * (10 * (1 - norm * 0.7));
+        const grad = rCtx.createRadialGradient(driftX, driftY, 4, driftX, driftY, cloudR);
+
+        if (state.weatherVal >= sc.t3) {
+          grad.addColorStop(0, 'rgba(217, 56, 41, 0.85)');
+          grad.addColorStop(0.45, 'rgba(200, 122, 25, 0.45)');
+          grad.addColorStop(1, 'rgba(11, 135, 91, 0)');
+        } else if (state.weatherVal >= sc.t1) {
+          grad.addColorStop(0, 'rgba(200, 122, 25, 0.78)');
+          grad.addColorStop(0.55, 'rgba(11, 135, 91, 0.32)');
+          grad.addColorStop(1, 'rgba(11, 135, 91, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        }
+        rCtx.fillStyle = grad;
+        rCtx.beginPath();
+        rCtx.arc(driftX, driftY, cloudR, 0, Math.PI * 2);
+        rCtx.fill();
+      }
+
+      // Sweeping Radar Beam
+      sweepAngle = (sweepAngle + 0.025) % (Math.PI * 2);
+      const beamGrad = rCtx.createConicGradient ? null : null;
+      rCtx.save();
+      rCtx.translate(cx, cy);
+      rCtx.rotate(sweepAngle);
+      const sweepFill = rCtx.createLinearGradient(0, 0, 90, 0);
+      sweepFill.addColorStop(0, 'rgba(52, 211, 153, 0.35)');
+      sweepFill.addColorStop(1, 'rgba(52, 211, 153, 0.02)');
+      rCtx.fillStyle = sweepFill;
+      rCtx.beginPath();
+      rCtx.moveTo(0, 0);
+      rCtx.arc(0, 0, 92, -0.45, 0);
+      rCtx.closePath();
+      rCtx.fill();
+
+      rCtx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+      rCtx.lineWidth = 1.4;
+      rCtx.beginPath();
+      rCtx.moveTo(0, 0);
+      rCtx.lineTo(92, 0);
+      rCtx.stroke();
+      rCtx.restore();
+
+      // Venue GPS Pin at Center
+      rCtx.fillStyle = '#FFFFFF';
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.strokeStyle = '#0B875B';
+      rCtx.lineWidth = 2;
+      rCtx.stroke();
+
+      requestAnimationFrame(drawDopplerRadar);
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS
+       ========================================================================== */
+    el.viewSplitBtn.addEventListener('click', () => {
+      el.studioLayout.classList.remove('mobile-only');
+      el.viewSplitBtn.classList.add('active');
+      el.viewMobileBtn.classList.remove('active');
+    });
+
+    el.viewMobileBtn.addEventListener('click', () => {
+      el.studioLayout.classList.add('mobile-only');
+      el.viewMobileBtn.classList.add('active');
+      el.viewSplitBtn.classList.remove('active');
+    });
+
+    el.langBtn.addEventListener('click', () => {
+      state.lang = state.lang === 'en' ? 'zh' : 'en';
+      renderAll();
+    });
+
+    el.resetBtn.addEventListener('click', () => {
+      state.scenarioIdx = 0;
+      state.leadTime = 14;
+      state.weatherVal = SCENARIOS[0].clearVal;
+      state.policies.clear();
+      setSheetVisible(false);
+      el.terminalStream.innerHTML = '';
+      logOracle('info', 'BOOT', 'PulseCover Oracle & Actuarial Engine reset.');
+      navigateTo('discover');
+    });
+
+    el.backToDiscoverBtn.addEventListener('click', () => navigateTo('discover'));
+    el.backToDetailBtn.addEventListener('click', () => {
+      setSheetVisible(false);
+      navigateTo('detail');
+    });
+
+    el.bindPolicyBtn.addEventListener('click', () => {
+      const sc = SCENARIOS[state.scenarioIdx];
+      if (state.policies.has(sc.orderId)) {
+        navigateTo('monitor');
+        return;
+      }
+
+      const pricing = getPricing(sc, state.leadTime);
+      if (pricing.locked) return;
+      state.policies.set(sc.orderId, {
+        id: '#PC-' + Math.floor(1000 + Math.random() * 8999),
+        leadTime: state.leadTime,
+        pricing,
+        paid: 0,
+        lastPayment: null
+      });
+      logOracle('ok', 'BIND', `Bound $${pricing.total.toFixed(2)} guarantee for #${sc.orderId} (Underwriter: Licensed Partner).`);
+      logOracle('info', 'ORACLE', `Subscribed to 1km² Doppler Grid (${sc.coords}) · T1=${sc.t1}${sc.unit}, T2=${sc.t2}${sc.unit}, T3=${sc.t3}${sc.unit}.`);
+      navigateTo('monitor');
+    });
+
+    el.leadTimeSlider.addEventListener('input', (e) => {
+      state.leadTime = Number(e.target.value);
+      if (state.leadTime === 3) {
+        logOracle('warn', 'GUARD', 'Lead time ≤ 3 days: Anti-adverse-selection lockout activated.');
+      }
+      renderAll();
+    });
+
+    el.weatherSlider.addEventListener('input', (e) => {
+      state.weatherVal = Number(e.target.value);
+      renderAll();
+    });
+
+    el.pillClear.addEventListener('click', () => {
+      state.weatherVal = SCENARIOS[state.scenarioIdx].clearVal;
+      renderAll();
+    });
+
+    el.pillT1.addEventListener('click', () => {
+      state.weatherVal = SCENARIOS[state.scenarioIdx].t1Val;
+      if (state.screen !== 'monitor') {
+        logOracle('info', 'HINT', 'Bind policy on the iPhone to trigger live Tier 1 payout.');
+      }
+      renderAll();
+    });
+
+    el.pillT2.addEventListener('click', () => {
+      state.weatherVal = SCENARIOS[state.scenarioIdx].t2Val;
+      if (state.screen !== 'monitor') {
+        logOracle('info', 'HINT', 'Bind policy on the iPhone to trigger live Tier 2 payout.');
+      }
+      renderAll();
+    });
+
+    el.pillT3.addEventListener('click', () => {
+      state.weatherVal = SCENARIOS[state.scenarioIdx].t3Val;
+      if (state.screen !== 'monitor') {
+        logOracle('info', 'HINT', 'Bind policy on the iPhone to trigger live Tier 3 storm payout.');
+      }
+      renderAll();
+    });
+
+    el.openSheetLink.addEventListener('click', () => setSheetVisible(true));
+    el.iosPushBanner.addEventListener('click', () => { hidePushBanner(); setSheetVisible(true); });
+    el.closeSheetBtn.addEventListener('click', () => setSheetVisible(false));
+    el.sheetBackdrop.addEventListener('click', () => setSheetVisible(false));
+
+    el.venuePerkCard.addEventListener('click', () => {
+      state.qrOpen = true;
+      el.venuePerkCard.style.display = 'none';
+      el.qrPassModal.classList.add('visible');
+      logOracle('ok', 'PERK', 'Consumer revealed VIP Indoor Recovery QR Pass.');
+    });
+
+    el.hideQrBtn.addEventListener('click', () => {
+      state.qrOpen = false;
+      el.qrPassModal.classList.remove('visible');
+      el.venuePerkCard.style.display = 'block';
+    });
+
+    el.tabLogBtn.addEventListener('click', () => {
+      el.tabLogBtn.classList.add('active');
+      el.tabFlowBtn.classList.remove('active');
+      el.terminalStream.style.display = 'flex';
+      el.complianceFlow.classList.remove('active');
+    });
+
+    el.tabFlowBtn.addEventListener('click', () => {
+      el.tabFlowBtn.classList.add('active');
+      el.tabLogBtn.classList.remove('active');
+      el.terminalStream.style.display = 'none';
+      el.complianceFlow.classList.add('active');
+    });
+
+    /* ==========================================================================
+       INITIALIZE
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      logOracle('info', 'BOOT', 'PulseCover Parametric Engine v2.0 online.');
+      logOracle('info', 'SYNC', '3 sample bookings loaded (Front Gate Tickets & Trip.com).');
+      renderAll();
+      requestAnimationFrame(drawWeatherFx);
+      requestAnimationFrame(drawDopplerRadar);
+    });
+  </script>
+</body>
+</html>
